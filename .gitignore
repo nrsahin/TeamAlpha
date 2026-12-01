@@ -2,25 +2,34 @@
 __pycache__/
 *.py[cod]
 *$py.class
-.venv/
+*.so
+.Python
 venv/
 env/
+ENV/
+.venv/
 
 # Environment & Secrets
 .env
 .env.local
-.env.production
+.env.*.local
 *.pem
 *.crt
 *.key
 ca.pem
 
-# Database
-*.sqlite
-*.db
-
-# OS & IDEs
-.DS_Store
-Thumbs.db
+# IDE
 .vscode/
 .idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testing & Logs
+.pytest_cache/
+.coverage
+htmlcov/
+*.log

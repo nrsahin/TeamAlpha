@@ -2,30 +2,26 @@
   "version": 2,
   "builds": [
     {
-      "src": "backend/api/index.py",
+      "src": "backend/main.py",
       "use": "@vercel/python"
-    },
-    {
-      "src": "frontend/**",
-      "use": "@vercel/static"
     }
   ],
   "routes": [
     {
       "src": "/api/(.*)",
-      "dest": "backend/api/index.py"
+      "dest": "backend/main.py"
     },
     {
       "src": "/docs",
-      "dest": "backend/api/index.py"
+      "dest": "backend/main.py"
     },
     {
       "src": "/openapi.json",
-      "dest": "backend/api/index.py"
+      "dest": "backend/main.py"
     },
     {
-      "src": "/(.*)",
-      "dest": "frontend/$1"
+      "src": "/health",
+      "dest": "backend/main.py"
     }
   ]
 }

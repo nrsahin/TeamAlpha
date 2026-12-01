@@ -1,60 +1,130 @@
-# XYZ Mandi — Smart Agricultural Market Price Dashboard
+# XYZ Mandi — Agricultural Market Intelligence Platform
 
-**XYZ Mandi** is a full-stack agricultural market intelligence platform built for **small farmers**, **agri traders**, and **administrators** to compare crop prices (Minimum, Maximum, and Modal ₹/quintal) across Indian mandis, calculate net returns after transport costs, inspect historical price trends, and locate markets on interactive maps.
-
-## Architecture & Deployment
-- **Frontend:** Responsive HTML5, CSS3, Vanilla JS (ES6+), Chart.js, and Leaflet.js — ready for **GitHub Pages** or **Vercel Static Hosting** (`frontend/`).
-- **Backend:** Python **FastAPI** + SQLAlchemy + Pydantic + bcrypt/JWT — configured for **Vercel Python Serverless Functions** (`backend/api/index.py`).
-- **Database:** **Aiven PostgreSQL** with strict SSL/TLS CA certificate (`ca.pem`) verification.
+XYZ Mandi is an industry-grade agricultural market intelligence and net-profit optimization platform designed for farmers, agricultural traders, market researchers, and platform administrators. It connects a responsive, low-bandwidth-friendly Vanilla JS frontend (GitHub Pages) with a FastAPI + SQLAlchemy backend (Vercel) and a TLS-secured Aiven PostgreSQL database.
 
 ---
 
-## 1. Demo Sign-In Accounts (College Management Style Quick-Login)
-Clicking any demo role button on `login.html` auto-fills credentials and authenticates against the backend (with an automatic offline/fallback demo mode if testing the static frontend before backend deployment):
+## Architecture Overview
 
-| Role | Demo Email | Password | Dashboard Access |
-| :--- | :--- | :--- | :--- |
-| **Farmer** | `farmer@xyzmandi.demo` | `Farmer@123` | Best modal-price suggestions, transport net-profit calculator, saved favourites |
-| **Agri Trader** | `trader@xyzmandi.demo` | `Trader@123` | Multi-mandi side-by-side comparison, price spread analytics, CSV export |
-| **Administrator** | `admin@xyzmandi.demo` | `Admin@123` | Add/edit/delete mandi price records, bulk CSV import, audit logs |
-
----
-
-## 2. Aiven PostgreSQL & CA Certificate Setup
-1. Log in to your **Aiven Console** and open your PostgreSQL service.
-2. Download the **CA Certificate (`ca.pem`)**.
-3. Copy the **Service URI** (`postgres://avnadmin:...@...aivencloud.com:PORT/defaultdb`).
-4. **Local Development:**
-   - Place `ca.pem` at `backend/certs/ca.pem`.
-   - Copy `.env.example` to `.env` and fill in `DATABASE_URL` and `JWT_SECRET`.
-5. **Vercel Production Deployment:**
-   - Add `DATABASE_URL`, `JWT_SECRET`, and `CORS_ALLOWED_ORIGINS` in **Vercel Project Settings → Environment Variables**.
-   - Paste the full text of `ca.pem` (including `-----BEGIN CERTIFICATE-----` and `-----END CERTIFICATE-----`) into the `DB_SSL_CA_CONTENT` environment variable. The backend automatically writes it to `/tmp/aiven-ca.pem` and enforces `ssl.CERT_REQUIRED` with hostname verification.
+```
+GitHub Pages (Static Frontend: HTML5 / CSS3 / ES6+ / Chart.js)
+        │
+        │ HTTPS REST API (JWT Bearer Auth + Refresh Rotation)
+        ▼
+Vercel Serverless (Python 3.11+ / FastAPI / Pydantic / SQLAlchemy)
+        │
+        │ TLS Encrypted Connection (sslmode=verify-full + Aiven CA Cert)
+        ▼
+Aiven PostgreSQL 16 (13 Normalized Tables + Alembic Migrations)
+```
 
 ---
 
-## 3. Local Setup & Seeding
+## Project Structure
+
+```text
+xyz-mandi/
+├── frontend/
+│   ├── index.html              # Public Landing Page
+│   ├── login.html              # Dedicated Sign-In with Quick Demo Logins
+│   ├── register.html           # Role-Based Registration Page
+│   ├── dashboard.html          # Role-Adaptive Dashboard (Farmer / Trader)
+│   ├── crop-details.html       # Individual Crop Deep-Dive & 30-Day Trend
+│   ├── compare.html            # Up-to-3 Mandi Comparison & Net Profit Engine
+│   ├── alerts.html             # Price Alerts & Trigger History Manager
+│   ├── admin.html              # Protected Administrator Console
+│   ├── config.js               # Environment & API Endpoint Configuration
+│   └── assets/
+│       ├── css/styles.css      # Earth-Inspired Responsive Design System
+│       └── js/
+│           ├── api.js          # Fetch Client with Auto Token Refresh
+│           ├── auth.js         # Session Management, RBAC & Demo Fillers
+│           ├── utils.js        # INR Formatting, Net Profit Math, Debounce
+│           ├── i18n.js         # Localization Foundation (EN / HI / BN ready)
+│           ├── dashboard.js    # Farmer & Trader Dashboard Controller
+│           ├── crop-details.js # Crop Analytics Controller
+│           ├── compare.js      # Mandi Comparison Tray & Profit Calculator
+│           ├── alerts.js       # Price Alert CRUD & Trigger History
+│           └── admin.js        # Admin CRUD, CSV Import/Export & Freshness
+├── backend/
+│   ├── main.py                 # FastAPI Entry Point (Vercel Compatible)
+│   ├── requirements.txt        # Python Dependencies
+│   ├── api/                    # Modular REST API Routers
+│   ├── core/                   # Config, Security (Argon2/JWT), Rate Limiting
+│   ├── database/               # SQLAlchemy Engine (Aiven TLS) & Session
+│   ├── models/                 # 13 Normalized SQLAlchemy ORM Models
+│   ├── schemas/                # Pydantic Request/Response Schemas
+│   ├── services/               # Profit Engine, Ingestion & Alert Evaluator
+│   ├── migrations/             # Alembic Migration Environment & Initial Schema
+│   └── seed/                   # Idempotent Demo Data & Account Seeder
+├── tests/
+│   └── test_api.py             # Pytest Integration & Profit Engine Suite
+├── .env.example
+├── .gitignore
+└── vercel.json
+```
+
+---
+
+## Local Setup & Development
+
+### 1. Database Setup (Aiven PostgreSQL)
+1. Create a PostgreSQL service on [Aiven Console](https://console.aiven.io/).
+2. Download the **CA Certificate (`ca.pem`)** from the service overview page.
+3. Copy `.env.example` to `.env` and populate `DATABASE_URL` and `JWT_SECRET_KEY`.
+4. Place `ca.pem` in `backend/certs/ca.pem` (gitignored) OR encode it as base64 (`base64 -w 0 ca.pem`) into `AIVEN_CA_CERT_BASE64`.
+
+### 2. Backend Setup
 ```bash
-# 1. Create virtual environment & install dependencies
+cd backend
 python -m venv .venv
 source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-pip install -r backend/requirements.txt
+pip install -r requirements.txt
 
-# 2. Configure environment
-cp .env.example .env
-# Place your Aiven ca.pem inside backend/certs/ca.pem and update DATABASE_URL in .env
+# Run Alembic Database Migrations
+alembic upgrade head
 
-# 3. Seed demo users, West Bengal & pan-India mandis, crops, and verified sample prices
-python backend/scripts/seed_demo.py
+# Seed Demo Users, Crops, Districts, Mandis & 30-Day Price History
+python -m seed.seed_data
 
-# 4. Run FastAPI server locally
-uvicorn backend.api.index:app --reload --port 8000
+# Start FastAPI Server
+uvicorn main:app --reload --port 8000
 ```
-Open `frontend/index.html` (or serve `frontend/` via `python -m http.server 5500 --directory frontend`).
+API Swagger docs will be available at `http://127.0.0.1:8000/docs`.
+
+### 3. Frontend Setup
+1. Update `frontend/config.js` if your backend URL differs from `http://127.0.0.1:8000/api`.
+2. Serve `frontend/` using any static server (e.g., VS Code Live Server or Python):
+```bash
+cd frontend
+python -m http.server 5500
+```
+Open `http://127.0.0.1:5500/index.html`.
 
 ---
 
-## 4. Hosting Frontend on GitHub Pages + Backend on Vercel
-1. **Deploy Backend to Vercel:** Push this repository to GitHub, import into Vercel, and set the environment variables (`DATABASE_URL`, `DB_SSL_CA_CONTENT`, `JWT_SECRET`, `CORS_ALLOWED_ORIGINS`). Note your Vercel URL (e.g., `https://xyz-mandi-api.vercel.app`).
-2. **Point GitHub Pages Frontend to Vercel API:** Open `frontend/js/config.js` and set `PROD_API_BASE_URL` to `https://xyz-mandi-api.vercel.app/api`.
-3. **Enable GitHub Pages:** In your GitHub repo settings → **Pages**, deploy from the `main` branch (`/frontend` folder or root).
+## Preconfigured Demo Accounts
+
+| Role | Email | Password | Capabilities |
+|---|---|---|---|
+| **Farmer** | `farmer@xyzmandi.demo` | `Demo@123` | Crop/district prices, net revenue calculator, 30-day trends, mandi comparison, price alerts |
+| **Agricultural Trader** | `trader@xyzmandi.demo` | `Demo@123` | Multi-crop monitoring, district arbitrage ranking, commodity watchlist, bulk profit calculator |
+| **Administrator** | `admin@xyzmandi.demo` | `Demo@123` | Full CRUD on crops/mandis/prices, user management, CSV data ingestion, data freshness monitor |
+
+---
+
+## Production Deployment
+
+### Backend on Vercel
+1. Push repository to GitHub (verify `.env` and `ca.pem` are ignored).
+2. Import repository into Vercel.
+3. Configure Environment Variables in Vercel Project Settings:
+   - `DATABASE_URL` (Aiven URI with `?sslmode=verify-full`)
+   - `AIVEN_CA_CERT_BASE64` (Base64-encoded contents of Aiven `ca.pem`)
+   - `JWT_SECRET_KEY` (Strong 64-char secret)
+   - `ALLOWED_ORIGINS` (Your GitHub Pages URL, e.g., `https://username.github.io`)
+4. Deploy. Verify health check at `https://your-project.vercel.app/health`.
+
+### Frontend on GitHub Pages
+1. Edit `frontend/config.js` and set `PROD_API_BASE_URL` to your deployed Vercel URL (`https://your-project.vercel.app/api`).
+2. In GitHub Repository **Settings → Pages**, deploy from branch `main` and folder `/frontend` (or use GitHub Actions to publish `frontend/`).
