@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Environment & Secrets
+.env
+.env.local
+.env.production
+*.pem
+*.crt
+*.key
+ca.pem
+
+# Database
+*.sqlite
+*.db
+
+# OS & IDEs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

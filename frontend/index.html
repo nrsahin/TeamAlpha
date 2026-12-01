@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XYZ Mandi — Smart Agricultural Market Price Comparison</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-badge">XM</span>
+        <span>XYZ Mandi</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#live-rates">Today's Rates</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="login.html" class="btn btn-gold btn-sm">Sign In / Demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="badge badge-gold">Verified Indian Mandi Intelligence • ₹/Quintal</span>
+        <h1>Compare Mandi Crop Prices Before You Load Your Harvest.</h1>
+        <p>
+          XYZ Mandi empowers small farmers and agricultural traders with real-time modal price comparisons,
+          transport-adjusted net selling returns, and historical market trends backed by PostgreSQL &amp; AGMARKNET data.
+        </p>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <a href="login.html" class="btn btn-gold">Launch Demo Dashboard →</a>
+          <a href="register.html" class="btn btn-outline" style="color:#fff; border-color:rgba(255,255,255,0.4);">Create Free Account</a>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+          <strong style="color:var(--green-900); font-size:1.05rem;">Quick Mandi Rate Lookup</strong>
+          <span id="api-status-pill" class="badge badge-green">Checking API...</span>
+        </div>
+        <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+          <div class="form-group">
+            <label for="hero-crop">Select Crop</label>
+            <select id="hero-crop">
+              <option value="Paddy">Paddy (Common)</option>
+              <option value="Wheat">Wheat</option>
+              <option value="Potato">Potato</option>
+              <option value="Onion">Onion</option>
+              <option value="Mustard">Mustard</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="hero-state">State</label>
+            <select id="hero-state">
+              <option value="West Bengal">West Bengal</option>
+              <option value="">All States</option>
+              <option value="Punjab">Punjab</option>
+              <option value="Maharashtra">Maharashtra</option>
+            </select>
+          </div>
+        </div>
+        <button id="hero-search-btn" class="btn btn-primary" style="width:100%; margin-top:14px;">
+          Compare Best Modal Price
+        </button>
+
+        <div id="hero-best-box" style="margin-top:16px; padding:14px; background:var(--green-50); border-radius:10px; border:1px solid var(--border);">
+          <div style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">BEST OBSERVED MODAL PRICE</div>
+          <div id="hero-best-title" style="font-size:1.25rem; font-weight:800; color:var(--green-900); margin-top:4px;">Loading...</div>
+          <div id="hero-best-sub" style="font-size:0.84rem; color:var(--text-muted); margin-top:2px;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container" style="padding: 42px 20px;">
+    <section id="live-rates" class="card" style="margin-bottom:32px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+        <div>
+          <h2 style="font-size:1.3rem; color:var(--green-900);">Latest Verified Mandi Quotations</h2>
+          <p style="font-size:0.88rem; color:var(--text-muted);">Sorted by highest Modal Price (₹/quintal). Sign in to unlock transport net-margin calculator &amp; multi-year charts.</p>
+        </div>
+        <a href="login.html" class="btn btn-primary btn-sm">Open Full Explorer &amp; Charts</a>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Crop &amp; Variety</th>
+              <th>Mandi &amp; District</th>
+              <th>State</th>
+              <th>Min Price</th>
+              <th>Modal Price</th>
+              <th>Max Price</th>
+              <th>Arrival Date</th>
+              <th>Source</th>
+            </tr>
+          </thead>
+          <tbody id="landing-prices-body">
+            <tr><td colspan="8" style="text-align:center; padding:24px;">Loading mandi rates...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="how-it-works" class="kpi-grid">
+      <div class="kpi-card">
+        <span class="badge badge-green">1. Small Farmers</span>
+        <div class="kpi-value" style="font-size:1.2rem; margin-top:10px;">Net Profit After Transport</div>
+        <p class="kpi-sub">Compare nearby mandis vs. high-paying regional mandis after subtracting per-quintal truck/tractor freight.</p>
+      </div>
+      <div class="kpi-card">
+        <span class="badge badge-gold">2. Agri Traders</span>
+        <div class="kpi-value" style="font-size:1.2rem; margin-top:10px;">Inter-Mandi Price Spreads</div>
+        <p class="kpi-sub">Spot arbitrage spreads across districts, inspect 7-day price trends, and export comparison sheets to CSV.</p>
+      </div>
+      <div class="kpi-card">
+        <span class="badge badge-green">3. Verified Data &amp; Audit</span>
+        <div class="kpi-value" style="font-size:1.2rem; margin-top:10px;">Aiven PostgreSQL + TLS</div>
+        <p class="kpi-sub">Every price record carries arrival date, unit (₹/quintal), and data source provenance with full admin audit trails.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/demo_fallback.js"></script>
+  <script src="js/api.js"></script>
+  <script>
+    async function loadLandingData() {
+      const crop = document.getElementById("hero-crop").value;
+      const state = document.getElementById("hero-state").value;
+      const tbody = document.getElementById("landing-prices-body");
+      const statusPill = document.getElementById("api-status-pill");
+
+      let items = [];
+      try {
+        const res = await XYZ_API.request(`/prices?crop=${encodeURIComponent(crop)}&state=${encodeURIComponent(state)}&sort_by=modal_desc&limit=12`);
+        items = res.items || [];
+        statusPill.textContent = "Live PostgreSQL API";
+        statusPill.className = "badge badge-green";
+      } catch (err) {
+        items = XYZ_DEMO_FALLBACK.prices.filter(
+          (p) => (!crop || p.crop_name.toLowerCase().includes(crop.toLowerCase())) &&
+                 (!state || p.state_name.toLowerCase().includes(state.toLowerCase()))
+        );
+        statusPill.textContent = "Demo Dataset Mode";
+        statusPill.className = "badge badge-gold";
+      }
+
+      if (!items.length) {
+        document.getElementById("hero-best-title").textContent = "No records for filter";
+        document.getElementById("hero-best-sub").textContent = "Try selecting 'All States'.";
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:20px;">No matching mandi records found.</td></tr>`;
+        return;
+      }
+
+      items.sort((a, b) => b.modal_price - a.modal_price);
+      const best = items[0];
+      document.getElementById("hero-best-title").textContent = `${XYZ_API.formatINR(best.modal_price)}/qtl — ${best.mandi_name}`;
+      document.getElementById("hero-best-sub").textContent = `${best.crop_name} (${best.variety}) • ${best.district_name}, ${best.state_name} • ${best.arrival_date}`;
+
+      tbody.innerHTML = items.map((r, idx) => `
+        <tr class="${idx === 0 ? "row-highlight" : ""}">
+          <td><strong>${r.crop_name}</strong><br><span style="font-size:0.78rem; color:var(--text-muted);">${r.variety}</span></td>
+          <td>${r.mandi_name} ${idx === 0 ? '<span class="badge badge-best">Best Modal</span>' : ""}<br><span style="font-size:0.78rem; color:var(--text-muted);">${r.district_name}</span></td>
+          <td>${r.state_name}</td>
+          <td>${XYZ_API.formatINR(r.min_price)}</td>
+          <td><strong style="color:var(--green-800);">${XYZ_API.formatINR(r.modal_price)}</strong></td>
+          <td>${XYZ_API.formatINR(r.max_price)}</td>
+          <td>${r.arrival_date}</td>
+          <td><span class="badge badge-gold">${r.source_name}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    document.getElementById("hero-search-btn").addEventListener("click", loadLandingData);
+    loadLandingData();
+  </script>
+</body>
+</html>

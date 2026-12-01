@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — XYZ Mandi</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-badge">XM</span>
+        <span>XYZ Mandi</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="register.html" class="btn btn-gold btn-sm">Register</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="auth-wrapper">
+    <div class="auth-box">
+      <div style="text-align:center; margin-bottom:18px;">
+        <span class="badge badge-green">Role-Based Portal Access</span>
+        <h1 style="font-size:1.55rem; color:var(--green-900); margin-top:8px;">Sign In to XYZ Mandi</h1>
+        <p style="font-size:0.88rem; color:var(--text-muted);">One-click Demo Quick-Sign-In or use your registered credentials</p>
+      </div>
+
+      <div style="background:var(--green-50); border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:18px;">
+        <div style="font-size:0.78rem; font-weight:700; color:var(--green-900); text-transform:uppercase; letter-spacing:0.04em;">
+          Demo Portal Quick-Login (Click a Role)
+        </div>
+        <div class="demo-role-grid">
+          <button type="button" class="demo-role-btn" data-email="farmer@xyzmandi.demo" data-pass="Farmer@123">
+            <strong>Farmer</strong>
+            <span>Net Return &amp; Rates</span>
+          </button>
+          <button type="button" class="demo-role-btn" data-email="trader@xyzmandi.demo" data-pass="Trader@123">
+            <strong>Agri Trader</strong>
+            <span>Spreads &amp; Analytics</span>
+          </button>
+          <button type="button" class="demo-role-btn" data-email="admin@xyzmandi.demo" data-pass="Admin@123">
+            <strong>Admin</strong>
+            <span>Manage Mandi Prices</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="login-alert" class="alert alert-error hidden"></div>
+
+      <form id="login-form">
+        <div class="form-group" style="margin-bottom:14px;">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" required placeholder="farmer@xyzmandi.demo" />
+        </div>
+        <div class="form-group" style="margin-bottom:18px;">
+          <label for="password">Password</label>
+          <input type="password" id="password" required placeholder="••••••••" />
+        </div>
+        <button type="submit" id="login-submit" class="btn btn-primary" style="width:100%;">
+          Sign In to Dashboard
+        </button>
+      </form>
+
+      <p style="text-align:center; font-size:0.86rem; color:var(--text-muted); margin-top:18px;">
+        New farmer or trader? <a href="register.html" style="color:var(--green-800); font-weight:700;">Create an account</a>
+      </p>
+    </div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/demo_fallback.js"></script>
+  <script src="js/api.js"></script>
+  <script>
+    const form = document.getElementById("login-form");
+    const emailInput = document.getElementById("email");
+    const passInput = document.getElementById("password");
+    const alertBox = document.getElementById("login-alert");
+    const submitBtn = document.getElementById("login-submit");
+
+    async function performLogin(email, password) {
+      alertBox.classList.add("hidden");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Authenticating...";
+
+      try {
+        const res = await XYZ_API.request("/auth/login", {
+          method: "POST",
+          body: JSON.stringify({ email, password }),
+        });
+        XYZ_API.setSession(res.access_token, res.user, false);
+        window.location.href = "dashboard.html";
+      } catch (err) {
+        // If backend isn't reachable yet (e.g. pure GitHub Pages preview), allow seeded demo accounts
+        const demoUser = XYZ_DEMO_FALLBACK.users[email.toLowerCase().trim()];
+        const validDemoPasswords = {
+          "farmer@xyzmandi.demo": "Farmer@123",
+          "trader@xyzmandi.demo": "Trader@123",
+          "admin@xyzmandi.demo": "Admin@123",
+        };
+        if (demoUser && validDemoPasswords[demoUser.email] === password && err.message.includes("Failed to fetch")) {
+          XYZ_API.setSession("offline-demo-token", demoUser, true);
+          window.location.href = "dashboard.html";
+          return;
+        }
+        alertBox.textContent = err.message;
+        alertBox.classList.remove("hidden");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Sign In to Dashboard";
+      }
+    }
+
+    document.querySelectorAll(".demo-role-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        emailInput.value = btn.dataset.email;
+        passInput.value = btn.dataset.pass;
+        performLogin(btn.dataset.email, btn.dataset.pass);
+      });
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      performLogin(emailInput.value, passInput.value);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — XYZ Mandi</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div>
+        <a href="index.html" class="brand" style="color:#fff;">
+          <span class="brand-badge">XM</span>
+          <span>XYZ Mandi</span>
+        </a>
+        <div id="sidebar-user-card" style="margin-top:18px; padding:12px; background:rgba(255,255,255,0.08); border-radius:10px; font-size:0.84rem;">
+          <strong id="user-display-name" style="display:block; color:#fff;">Loading...</strong>
+          <span id="user-display-role" class="badge badge-gold" style="margin-top:6px;">ROLE</span>
+        </div>
+
+        <nav class="sidebar-nav" id="sidebar-nav">
+          <button class="sidebar-link active" data-tab="tab-overview">Market Overview &amp; Compare</button>
+          <button class="sidebar-link" data-tab="tab-explorer">Mandi Price Explorer</button>
+          <button class="sidebar-link" data-tab="tab-analytics">Price Trends &amp; Analytics</button>
+          <button class="sidebar-link" data-tab="tab-map">Mandi Locator Map</button>
+          <button class="sidebar-link hidden" id="nav-admin-btn" data-tab="tab-admin">Admin Price Management</button>
+        </nav>
+      </div>
+
+      <div style="margin-top:24px;">
+        <button id="logout-btn" class="btn btn-outline" style="width:100%; color:#fff; border-color:rgba(255,255,255,0.3);">
+          Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <div class="topbar">
+        <div>
+          <h1 id="page-title" style="font-size:1.45rem; color:var(--green-900);">Market Overview &amp; Transport Net-Return Comparison</h1>
+          <p id="page-subtitle" style="font-size:0.86rem; color:var(--text-muted);">Compare modal prices across mandis and deduct transport costs before selling.</p>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <span id="connection-badge" class="badge badge-green">Aiven PostgreSQL</span>
+        </div>
+      </div>
+
+      <div id="demo-mode-banner" class="demo-banner hidden">
+        <span><strong>DEMO MODE ACTIVE:</strong> You are signed in with a demonstration role. Sample agricultural quotations are labeled clearly.</span>
+        <span id="offline-note" class="badge badge-gold hidden">Static Preview Fallback</span>
+      </div>
+
+      <!-- TAB 1: OVERVIEW & COMPARISON -->
+      <section id="tab-overview" class="tab-panel">
+        <div class="card" style="margin-bottom:20px;">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="cmp-crop">Crop to Compare</label>
+              <select id="cmp-crop">
+                <option value="Paddy">Paddy (Common)</option>
+                <option value="Wheat">Wheat</option>
+                <option value="Potato">Potato</option>
+                <option value="Onion">Onion</option>
+                <option value="Mustard">Mustard</option>
+                <option value="Tomato">Tomato</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="cmp-state">State Filter</label>
+              <select id="cmp-state">
+                <option value="West Bengal">West Bengal</option>
+                <option value="">All India</option>
+                <option value="Punjab">Punjab</option>
+                <option value="Maharashtra">Maharashtra</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="cmp-transport">Est. Transport Cost (₹/quintal)</label>
+              <input type="number" id="cmp-transport" value="80" min="0" step="10" />
+            </div>
+            <div class="form-group" style="justify-content:flex-end;">
+              <button id="run-compare-btn" class="btn btn-primary">Compare Mandis</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Highest Modal Mandi</div>
+            <div class="kpi-value" id="kpi-best-price">—</div>
+            <div class="kpi-sub" id="kpi-best-mandi">Select a crop to compare</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Lowest Modal Mandi</div>
+            <div class="kpi-value" id="kpi-low-price">—</div>
+            <div class="kpi-sub" id="kpi-low-mandi">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Inter-Mandi Price Spread</div>
+            <div class="kpi-value" id="kpi-spread">—</div>
+            <div class="kpi-sub" id="kpi-gain">Potential gain per quintal</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Best Net After Transport</div>
+            <div class="kpi-value" id="kpi-net-price">—</div>
+            <div class="kpi-sub" id="kpi-net-sub">After deducting freight cost</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+            <h2 style="font-size:1.1rem; color:var(--green-900);">Side-by-Side Mandi Price Comparison</h2>
+            <button id="export-csv-btn" class="btn btn-outline btn-sm">Export Comparison CSV</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mandi &amp; District</th>
+                  <th>Variety</th>
+                  <th>Min (₹/qtl)</th>
+                  <th>Modal (₹/qtl)</th>
+                  <th>Max (₹/qtl)</th>
+                  <th>Net After Transport</th>
+                  <th>Arrival Date</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="compare-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: PRICE EXPLORER -->
+      <section id="tab-explorer" class="tab-panel hidden">
+        <div class="card" style="margin-bottom:18px;">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="exp-crop">Crop Name</label>
+              <input type="text" id="exp-crop" placeholder="e.g., Wheat, Potato" />
+            </div>
+            <div class="form-group">
+              <label for="exp-district">District</label>
+              <input type="text" id="exp-district" placeholder="e.g., Bardhaman, Hooghly" />
+            </div>
+            <div class="form-group">
+              <label for="exp-sort">Sort By</label>
+              <select id="exp-sort">
+                <option value="modal_desc">Highest Modal Price</option>
+                <option value="modal_asc">Lowest Modal Price</option>
+                <option value="date_desc">Latest Arrival Date</option>
+              </select>
+            </div>
+            <div class="form-group" style="justify-content:flex-end;">
+              <button id="exp-search-btn" class="btn btn-primary">Search Quotations</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Crop (Variety)</th>
+                  <th>Mandi</th>
+                  <th>District, State</th>
+                  <th>Min</th>
+                  <th>Modal</th>
+                  <th>Max</th>
+                  <th>Date</th>
+                  <th>Source</th>
+                </tr>
+              </thead>
+              <tbody id="explorer-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: ANALYTICS -->
+      <section id="tab-analytics" class="tab-panel hidden">
+        <div class="card" style="margin-bottom:18px;">
+          <div style="display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap;">
+            <div class="form-group" style="min-width:220px;">
+              <label for="chart-crop">Select Crop for 7-Day Modal Price Trend</label>
+              <select id="chart-crop">
+                <option value="Paddy">Paddy (Common)</option>
+                <option value="Wheat">Wheat</option>
+                <option value="Potato">Potato</option>
+                <option value="Onion">Onion</option>
+                <option value="Mustard">Mustard</option>
+              </select>
+            </div>
+            <button id="load-chart-btn" class="btn btn-primary">Update Chart</button>
+          </div>
+        </div>
+        <div class="card">
+          <canvas id="trendChart" height="110"></canvas>
+        </div>
+      </section>
+
+      <!-- TAB 4: MANDI MAP -->
+      <section id="tab-map" class="tab-panel hidden">
+        <div class="card">
+          <h2 style="font-size:1.1rem; color:var(--green-900); margin-bottom:10px;">Regulated Mandi Locations (OpenStreetMap)</h2>
+          <div id="mandi-leaflet-map" style="height:440px; border-radius:10px; border:1px solid var(--border);"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: ADMIN PRICE MANAGEMENT -->
+      <section id="tab-admin" class="tab-panel hidden">
+        <div class="card" style="margin-bottom:20px;">
+          <h2 style="font-size:1.15rem; color:var(--green-900); margin-bottom:12px;">Add Verified Mandi Price Record</h2>
+          <div id="admin-alert" class="alert hidden"></div>
+          <form id="admin-price-form" class="form-grid">
+            <div class="form-group">
+              <label for="adm-mandi">Mandi</label>
+              <select id="adm-mandi" required></select>
+            </div>
+            <div class="form-group">
+              <label for="adm-crop">Crop</label>
+              <select id="adm-crop" required></select>
+            </div>
+            <div class="form-group">
+              <label for="adm-variety">Variety</label>
+              <input type="text" id="adm-variety" value="Common" required />
+            </div>
+            <div class="form-group">
+              <label for="adm-date">Arrival Date</label>
+              <input type="date" id="adm-date" required />
+            </div>
+            <div class="form-group">
+              <label for="adm-min">Min Price (₹/qtl)</label>
+              <input type="number" id="adm-min" required min="1" />
+            </div>
+            <div class="form-group">
+              <label for="adm-modal">Modal Price (₹/qtl)</label>
+              <input type="number" id="adm-modal" required min="1" />
+            </div>
+            <div class="form-group">
+              <label for="adm-max">Max Price (₹/qtl)</label>
+              <input type="number" id="adm-max" required min="1" />
+            </div>
+            <div class="form-group" style="justify-content:flex-end;">
+              <button type="submit" class="btn btn-primary">Publish Price</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:1.05rem; color:var(--green-900); margin-bottom:10px;">Recent Administrator Audit Logs</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Actor</th>
+                  <th>Action</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="admin-logs-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/demo_fallback.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
