@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XYZ Mandi — Smart Decisions. Better Harvest Returns.</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body class="min-h-screen pb-28">
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-[#1B4332] text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-[#D8F3DC] text-[#1B4332] flex items-center justify-center text-xl font-extrabold shadow-sm" aria-hidden="true">🌾</div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xl font-extrabold tracking-tight">XYZ Mandi</span>
+            <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-[#EAB308] text-[#422006] border border-[#CA8A04]">DEMO DATA</span>
+          </div>
+          <p id="headerSubtitle" class="text-xs text-[#D8F3DC]/90">Compare mandi prices &amp; net profit before you load</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Language Switcher -->
+        <div class="inline-flex rounded-lg bg-[#143326] p-0.5 border border-[#2D6A4F]" role="group" aria-label="Language selector">
+          <button type="button" data-lang="en" class="lang-btn px-2.5 py-1 text-xs font-semibold rounded-md bg-[#D8F3DC] text-[#1B4332]">EN</button>
+          <button type="button" data-lang="bn" class="lang-btn px-2.5 py-1 text-xs font-semibold rounded-md text-[#D8F3DC] hover:bg-[#2D6A4F]">বাংলা</button>
+          <button type="button" data-lang="hi" class="lang-btn px-2.5 py-1 text-xs font-semibold rounded-md text-[#D8F3DC] hover:bg-[#2D6A4F]">हिन्दी</button>
+        </div>
+
+        <!-- 2G Data-Saver Toggle -->
+        <button type="button" id="dataSaverBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[#52B788]/50 bg-[#143326] text-[#D8F3DC] hover:bg-[#2D6A4F] flex items-center gap-1.5" aria-pressed="false">
+          <span aria-hidden="true">📶</span>
+          <span id="dataSaverLabel">2G Saver: OFF</span>
+        </button>
+
+        <!-- Voice Search -->
+        <button type="button" id="voiceSearchBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#7F4F24] hover:bg-[#9C6644] text-white flex items-center gap-1.5" title="Voice search crop or mandi">
+          <span aria-hidden="true">🎙️</span>
+          <span class="hidden sm:inline" id="voiceBtnLabel">Voice</span>
+        </button>
+
+        <!-- Demo Sign-In / User Pill -->
+        <button type="button" id="authBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#D8F3DC] text-[#1B4332] hover:bg-white flex items-center gap-1.5 shadow-sm">
+          <span aria-hidden="true">👤</span>
+          <span id="authBtnLabel">Sign In</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Primary Page Navigation -->
+    <nav class="bg-[#F0ECE1] border-b border-[#E3DCCB] text-[#1B4332]" aria-label="Main navigation">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto">
+        <button type="button" data-page="dashboard" class="nav-tab tab-active px-4 py-2 rounded-lg text-sm font-bold whitespace-nowrap flex items-center gap-1.5">
+          <span>📊</span> <span data-i18n="navDashboard">Dashboard</span>
+        </button>
+        <button type="button" data-page="detail" class="nav-tab px-4 py-2 rounded-lg text-sm font-bold whitespace-nowrap hover:bg-[#E3DCCB]/60 flex items-center gap-1.5">
+          <span>📈</span> <span data-i18n="navDetail">Crop Detail</span>
+        </button>
+        <button type="button" data-page="compare" class="nav-tab px-4 py-2 rounded-lg text-sm font-bold whitespace-nowrap hover:bg-[#E3DCCB]/60 flex items-center gap-1.5">
+          <span>⚖️</span> <span data-i18n="navCompare">Compare</span>
+          <span id="navCompareCount" class="ml-1 px-1.5 py-0.5 text-xs rounded-full bg-[#2D6A4F] text-white">0/3</span>
+        </button>
+        <button type="button" data-page="alerts" class="nav-tab px-4 py-2 rounded-lg text-sm font-bold whitespace-nowrap hover:bg-[#E3DCCB]/60 flex items-center gap-1.5">
+          <span>🔔</span> <span data-i18n="navAlerts">Saved Alerts</span>
+          <span id="navAlertCount" class="ml-1 px-1.5 py-0.5 text-xs rounded-full bg-[#7F4F24] text-white">2</span>
+        </button>
+        <div class="ml-auto flex whitespace-nowrap items-center gap-2 text-xs font-medium text-[#2D6A4F]">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-600"></span>
+          <span id="dataSourceBadge">Loading market data…</span>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Toast Banner -->
+  <div id="toastContainer" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-6">
+    <div id="dataError" class="hidden p-4 rounded-xl border border-red-200 bg-red-50 text-red-800 text-sm flex items-center justify-between gap-3"><span id="dataErrorMsg"></span><button type="button" id="retryDataBtn" class="px-3 py-1.5 rounded-lg bg-red-700 text-white font-bold text-xs">Retry</button></div>
+
+    <!-- ==================== PAGE 1: DASHBOARD ==================== -->
+    <section id="page-dashboard" class="space-y-6">
+      <!-- Step 1: Icon-led Crop Picker -->
+      <div class="bg-white rounded-2xl border border-[#E3DCCB] p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold text-[#1B4332]" data-i18n="pickCropTitle">1. Pick Your Crop</h1>
+            <p class="text-sm text-gray-600" data-i18n="pickCropSub">Select a crop to rank nearby mandis by estimated net profit</p>
+          </div>
+          <div class="relative w-full sm:w-64">
+            <input id="searchInput" type="search" placeholder="Search mandi or district..." class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-[#D5CCB8] bg-[#FAF8F2] focus:outline-none focus:ring-2 focus:ring-[#2D6A4F]" />
+            <span class="absolute left-3 top-2.5 text-gray-400 text-sm" aria-hidden="true">🔍</span>
+          </div>
+        </div>
+        <div id="cropPicker" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+      </div>
+
+      <!-- Step 2: Sliders & District Selector -->
+      <div class="bg-white rounded-2xl border border-[#E3DCCB] p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 class="text-base sm:text-lg font-extrabold text-[#1B4332]" data-i18n="calcTitle">2. Adjust Quantity, Transport &amp; District</h2>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#D8F3DC] text-[#1B4332]" data-i18n="liveFormula">Net Profit = (Modal × Qty) − (Dist × Rate × Qty)</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- District -->
+          <div class="bg-[#FAF8F2] rounded-xl p-3.5 border border-[#E3DCCB]">
+            <label for="districtSelect" class="block text-xs font-bold uppercase tracking-wide text-[#7F4F24] mb-1.5" data-i18n="districtLabel">District Filter</label>
+            <select id="districtSelect" class="w-full rounded-lg border border-[#D5CCB8] bg-white px-3 py-2.5 text-sm font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#2D6A4F]">
+              <option value="all">All Districts (West Bengal)</option>
+            </select>
+          </div>
+
+          <!-- Quantity (Quintals) -->
+          <div class="bg-[#FAF8F2] rounded-xl p-3.5 border border-[#E3DCCB]">
+            <div class="flex items-center justify-between mb-1">
+              <label for="qtySlider" class="text-xs font-bold uppercase tracking-wide text-[#7F4F24]" data-i18n="qtyLabel">Quantity (Quintals)</label>
+              <span id="qtyReadout" class="text-base font-extrabold text-[#1B4332]">25 qtl</span>
+            </div>
+            <input id="qtySlider" type="range" min="1" max="150" step="1" value="25" class="w-full" />
+            <div class="flex justify-between text-[11px] text-gray-500 mt-1">
+              <span>1 qtl</span>
+              <span>75 qtl</span>
+              <span>150 qtl</span>
+            </div>
+          </div>
+
+          <!-- Transport Cost (₹/km/qtl) -->
+          <div class="bg-[#FAF8F2] rounded-xl p-3.5 border border-[#E3DCCB]">
+            <div class="flex items-center justify-between mb-1">
+              <label for="rateSlider" class="text-xs font-bold uppercase tracking-wide text-[#7F4F24]" data-i18n="rateLabel">Transport Rate</label>
+              <span id="rateReadout" class="text-base font-extrabold text-[#1B4332]">₹2.5 /km/qtl</span>
+            </div>
+            <input id="rateSlider" type="range" min="0.5" max="8.0" step="0.5" value="2.5" class="w-full" />
+            <div class="flex justify-between text-[11px] text-gray-500 mt-1">
+              <span>₹0.5</span>
+              <span>₹4.0</span>
+              <span>₹8.0</span>
+            </div>
+          </div>
+
+          <!-- Distance Adjustment (km) -->
+          <div class="bg-[#FAF8F2] rounded-xl p-3.5 border border-[#E3DCCB]">
+            <div class="flex items-center justify-between mb-1">
+              <label for="distSlider" class="text-xs font-bold uppercase tracking-wide text-[#7F4F24]" data-i18n="distAdjLabel">Distance Offset</label>
+              <span id="distReadout" class="text-base font-extrabold text-[#1B4332]">+0 km</span>
+            </div>
+            <input id="distSlider" type="range" min="-15" max="40" step="5" value="0" class="w-full" />
+            <div class="flex justify-between text-[11px] text-gray-500 mt-1">
+              <span>-15 km</span>
+              <span>0 km</span>
+              <span>+40 km</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Best-Mandi Hero Card -->
+      <div id="bestMandiHero" class="rounded-2xl bg-gradient-to-r from-[#1B4332] to-[#2D6A4F] text-white p-5 sm:p-6 shadow-md"></div>
+
+      <!-- Ranked Mandi Table (Desktop) & Cards (Mobile) -->
+      <div class="bg-white rounded-2xl border border-[#E3DCCB] shadow-sm overflow-hidden">
+        <div class="px-4 sm:px-5 py-4 border-b border-[#E3DCCB] flex flex-wrap items-center justify-between gap-2 bg-[#FAF8F2]">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-[#1B4332]" data-i18n="rankedTableTitle">3. Ranked Mandis by Net Profit</h2>
+            <p id="tableMetaText" class="text-xs text-gray-600">Click column headers to sort · Select up to 3 mandis to compare</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="rowCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-[#D8F3DC] text-[#1B4332]">0 mandis</span>
+            <button type="button" id="openDetailQuickBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1B4332] text-white hover:bg-[#2D6A4F]">
+              📈 <span data-i18n="view30dBtn">30-Day Trend</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Desktop Virtualised/Windowed Table -->
+        <div class="desktop-table-wrap overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-[#F0ECE1] text-[#1B4332] text-xs font-extrabold uppercase tracking-wider border-b border-[#E3DCCB]">
+                <th class="py-3 px-4 w-12">Cmp</th>
+                <th class="py-3 px-3 cursor-pointer hover:bg-[#E3DCCB]/60 select-none" data-sort="mandi">Mandi / District <span class="sort-ind" data-col="mandi"></span></th>
+                <th class="py-3 px-3 text-right cursor-pointer hover:bg-[#E3DCCB]/60 select-none" data-sort="min">Min (₹/qtl) <span class="sort-ind" data-col="min"></span></th>
+                <th class="py-3 px-3 text-right cursor-pointer hover:bg-[#E3DCCB]/60 select-none" data-sort="modal">Modal (₹/qtl) <span class="sort-ind" data-col="modal"></span></th>
+                <th class="py-3 px-3 text-right cursor-pointer hover:bg-[#E3DCCB]/60 select-none" data-sort="max">Max (₹/qtl) <span class="sort-ind" data-col="max"></span></th>
+                <th class="py-3 px-3 text-center">7d Trend</th>
+                <th class="py-3 px-3 sparkline-cell text-center">Sparkline</th>
+                <th class="py-3 px-3 text-right cursor-pointer hover:bg-[#E3DCCB]/60 select-none" data-sort="distance">Dist (km) <span class="sort-ind" data-col="distance"></span></th>
+                <th class="py-3 px-4 text-right cursor-pointer hover:bg-[#E3DCCB]/60 select-none" data-sort="netProfit">Net Profit <span class="sort-ind" data-col="netProfit">▼</span></th>
+                <th class="py-3 px-3 text-center">Alert</th>
+              </tr>
+            </thead>
+            <tbody id="mandiTableBody" class="divide-y divide-[#EFECE4] text-sm"></tbody>
+          </table>
+        </div>
+
+        <!-- Mobile Cards (< 768px) -->
+        <div id="mandiMobileCards" class="mobile-cards-wrap grid-cols-1 gap-3 p-3 bg-[#FAF8F2]"></div>
+
+        <!-- Windowed Pagination Bar (2G Virtualisation) -->
+        <div id="windowBar" class="px-4 py-3 border-t border-[#E3DCCB] bg-[#FAF8F2] flex flex-wrap items-center justify-between gap-2 text-xs text-gray-600">
+          <span id="windowInfo">Showing 1–5 of 5</span>
+          <div class="flex items-center gap-2">
+            <button type="button" id="prevPageBtn" class="px-3 py-1 rounded-lg border border-[#D5CCB8] bg-white font-semibold disabled:opacity-40">Prev</button>
+            <button type="button" id="nextPageBtn" class="px-3 py-1 rounded-lg border border-[#D5CCB8] bg-white font-semibold disabled:opacity-40">Next</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2: CROP DETAIL ==================== -->
+    <section id="page-detail" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-[#E3DCCB] p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 id="detailTitle" class="text-xl font-extrabold text-[#1B4332]">Crop 30-Day Price Trend</h2>
+            <p id="detailSubtitle" class="text-sm text-gray-600">Move or drag across the chart to scrub daily modal, min, and max rates</p>
+          </div>
+          <div id="detailMspPill" class="px-3 py-1.5 rounded-xl bg-[#D8F3DC] text-[#1B4332] text-sm font-bold"></div>
+        </div>
+
+        <!-- Lazy-Loaded Interactive SVG Chart with Hover Scrubbing -->
+        <div id="chartLazyWrapper" class="relative rounded-xl border border-[#E3DCCB] bg-[#FAF8F2] p-3 sm:p-4">
+          <div id="chartSkeleton" class="h-64 flex items-center justify-center text-sm font-semibold text-gray-500">
+            Loading 30-day trend chart...
+          </div>
+          <div id="chartContainer" class="hidden relative">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2 text-xs">
+              <div id="scrubReadout" class="font-bold text-[#1B4332]">Hover or touch chart to inspect daily prices</div>
+              <div class="flex items-center gap-3">
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-1 bg-[#1B4332] inline-block"></span> Modal ₹/qtl</span>
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 border-t-2 border-dashed border-[#7F4F24] inline-block"></span> Benchmark/MSP</span>
+              </div>
+            </div>
+            <svg id="trendSvg" viewBox="0 0 760 260" class="w-full h-64 select-none touch-none" role="img" aria-label="30-day crop price trend chart"></svg>
+          </div>
+        </div>
+      </div>
+
+      <div id="detailStatsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ==================== PAGE 3: COMPARE (UP TO 3) ==================== -->
+    <section id="page-compare" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-[#E3DCCB] p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-[#1B4332]" data-i18n="compareTitle">Compare Up to 3 Mandis</h2>
+            <p class="text-sm text-gray-600" data-i18n="compareSub">Side-by-side net profit breakdown for your current quantity &amp; transport rate</p>
+          </div>
+          <button type="button" id="clearCompareBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-[#D5CCB8] hover:bg-gray-100 text-gray-700">Clear Selection</button>
+        </div>
+        <div id="compareContent"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 4: SAVED ALERTS ==================== -->
+    <section id="page-alerts" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Create Alert Form -->
+        <div class="bg-white rounded-2xl border border-[#E3DCCB] p-5 shadow-sm">
+          <h2 class="text-lg font-extrabold text-[#1B4332] mb-1">Create Price Alert</h2>
+          <p class="text-xs text-gray-600 mb-4">Get notified when a mandi modal rate crosses your target ₹/qtl</p>
+          <form id="alertForm" class="space-y-3">
+            <div>
+              <label for="alertCropSelect" class="block text-xs font-bold text-gray-700 mb-1">Crop</label>
+              <select id="alertCropSelect" class="w-full rounded-lg border border-[#D5CCB8] px-3 py-2 text-sm bg-[#FAF8F2]"></select>
+            </div>
+            <div>
+              <label for="alertMandiSelect" class="block text-xs font-bold text-gray-700 mb-1">Mandi</label>
+              <select id="alertMandiSelect" class="w-full rounded-lg border border-[#D5CCB8] px-3 py-2 text-sm bg-[#FAF8F2]"></select>
+            </div>
+            <div>
+              <label for="alertTargetInput" class="block text-xs font-bold text-gray-700 mb-1">Target Modal Price (₹/qtl)</label>
+              <input id="alertTargetInput" type="number" min="200" max="20000" step="10" value="2500" class="w-full rounded-lg border border-[#D5CCB8] px-3 py-2 text-sm bg-[#FAF8F2]" required />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-[#1B4332] hover:bg-[#2D6A4F] text-white font-bold text-sm shadow-sm">
+              + Save Price Alert
+            </button>
+          </form>
+        </div>
+
+        <!-- Saved Alerts List -->
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-[#E3DCCB] p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-lg font-extrabold text-[#1B4332]">Your Saved Alerts</h2>
+              <p class="text-xs text-gray-600">Saved to your account when you are signed in</p>
+            </div>
+            <button type="button" id="checkTriggersBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#7F4F24] text-white hover:bg-[#9C6644]">
+              ⚡ Check Triggers Now
+            </button>
+          </div>
+          <div id="alertsList" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Sticky Comparison Tray -->
+  <div id="compareTray" class="hidden fixed bottom-0 inset-x-0 z-40 bg-[#1B4332] text-white border-t border-[#52B788]/40 shadow-2xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-[#D8F3DC]">Compare Tray:</span>
+        <div id="trayChips" class="flex flex-wrap items-center gap-2"></div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" id="trayClearBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#143326] text-[#D8F3DC] hover:bg-[#2D6A4F]">Clear</button>
+        <button type="button" id="trayCompareBtn" class="px-4 py-1.5 rounded-lg text-xs font-extrabold bg-[#D8F3DC] text-[#1B4332] hover:bg-white">Compare Now →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sign-in modal: every credential and OTP check happens on the Flask backend -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="bg-white rounded-2xl max-w-md w-full border border-[#E3DCCB] shadow-2xl overflow-hidden max-h-[92vh] overflow-y-auto">
+      <div class="bg-[#1B4332] text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 id="authModalTitle" class="text-lg font-extrabold">XYZ Mandi Sign In</h3>
+          <p class="text-xs text-[#D8F3DC]"><span class="px-1.5 py-0.5 rounded bg-[#EAB308] text-[#422006] font-bold">DEMO MODE</span> Farmers, traders &amp; admins</p>
+        </div>
+        <button type="button" id="closeAuthModal" class="text-white/80 hover:text-white text-xl font-bold px-2" aria-label="Close sign in dialog">×</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div id="authForms" class="space-y-4">
+          <div class="bg-[#FAF8F2] border border-[#E3DCCB] rounded-xl p-3">
+            <p class="text-xs font-bold text-[#7F4F24] uppercase tracking-wide mb-2">Demo accounts (password Demo@123)</p>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" id="demoFarmerBtn" class="p-2 rounded-lg border border-[#2D6A4F] bg-[#D8F3DC]/60 hover:bg-[#D8F3DC] text-xs font-extrabold text-[#1B4332]">👨‍🌾 Farmer</button>
+              <button type="button" id="demoTraderBtn" class="p-2 rounded-lg border border-[#7F4F24] bg-[#FEF3C7]/60 hover:bg-[#FEF3C7] text-xs font-extrabold text-[#7F4F24]">🚛 Trader</button>
+              <button type="button" id="demoAdminBtn" class="p-2 rounded-lg border border-gray-400 bg-gray-100 hover:bg-gray-200 text-xs font-extrabold text-gray-700">🛠️ Admin</button>
+            </div>
+          </div>
+          <div id="authTabs" class="grid grid-cols-2 gap-1 p-1 rounded-lg bg-[#F0ECE1]">
+            <button type="button" id="tabLogin" class="py-1.5 rounded-md text-sm font-bold">Sign in</button>
+            <button type="button" id="tabRegister" class="py-1.5 rounded-md text-sm font-bold">Register</button>
+          </div>
+          <form id="auth-login" class="space-y-3">
+            <div><label for="loginEmail" class="block text-xs font-bold text-gray-700 mb-1">Email</label>
+              <input id="loginEmail" type="email" autocomplete="email" placeholder="farmer@xyzmandi.demo" class="w-full rounded-lg border border-[#D5CCB8] px-3 py-2 text-sm" required /></div>
+            <div><label for="loginPassword" class="block text-xs font-bold text-gray-700 mb-1">Password</label>
+              <div class="flex gap-2"><input id="loginPassword" type="password" autocomplete="current-password" class="w-full rounded-lg border border-[#D5CCB8] px-3 py-2 text-sm" required />
+              <button type="button" id="togglePw" class="px-3 rounded-lg border border-[#D5CCB8] text-xs font-bold" aria-label="Show or hide password">Show</button></div></div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-[#1B4332] hover:bg-[#2D6A4F] text-white font-bold text-sm">Sign in to XYZ Mandi</button>
+          </form>
+          <form id="auth-register" class="hidden space-y-3">
+            <div><label for="regName" class="block text-xs font-bold text-gray-700 mb-1">Full name</label>
+              <input id="regName" type="text" autocomplete="name" class="w-full rounded-lg border border-[#D5CCB8] px-3 py-2 text-sm" required /></div>
+            <div><label for="regEmail" class="block text-xs font-bold text-gray-700 mb-1">Gmail / email (we send a verification code)</label>
+              <input id="regEmail" type="email" autocomplete="email" class="w-full rounded-lg border border-[#D5CCB8] px-3 py-2 text-sm" required /></div>
+            <div class="grid grid-cols-2 gap-2">
+              <div><label for="regPassword" class="block text-xs font-bold text-gray-700 mb-1">Password (8+ characters)</label>
+                <input id="regPassword" type="password" minlength="8" autocomplete="new-password" class="w-full rounded-lg border border-[#D5CCB8] px-3 py-2 text-sm" required /></div>
+              <div><label for="regRole" class="block text-xs font-bold text-gray-700 mb-1">I am a</label>
+                <select id="regRole" class="w-full rounded-lg border border-[#D5CCB8] px-2.5 py-2 text-sm bg-white"><option value="farmer">Small farmer</option><option value="trader">Agri trader</option></select></div>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-[#1B4332] hover:bg-[#2D6A4F] text-white font-bold text-sm">Create account &amp; send code</button>
+          </form>
+          <form id="auth-otp" class="hidden space-y-3">
+            <p class="text-sm text-gray-700">Enter the 6-digit code we emailed to <strong id="otpEmailLabel"></strong>. It expires in 10 minutes.</p>
+            <input id="otpInput" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="one-time-code" placeholder="123456" class="w-full rounded-lg border border-[#D5CCB8] px-3 py-2 text-center text-xl tracking-[0.5em] font-bold" required />
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-[#1B4332] hover:bg-[#2D6A4F] text-white font-bold text-sm">Verify &amp; continue</button>
+            <div class="flex justify-between text-xs"><button type="button" id="resendOtp" class="font-bold text-[#2D6A4F] underline">Resend code</button><button type="button" id="otpBack" class="font-bold text-gray-600 underline">Back</button></div>
+          </form>
+        </div>
+        <p id="authMsg" class="text-xs font-semibold min-h-[1rem]" role="status"></p>
+        <div id="loggedInBox" class="hidden pt-2 border-t border-[#E3DCCB] flex items-center justify-between">
+          <span class="text-xs text-gray-600" id="loggedInInfo"></span>
+          <button type="button" id="logoutBtn" class="px-3 py-1 rounded-lg text-xs font-bold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100">Sign Out</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
